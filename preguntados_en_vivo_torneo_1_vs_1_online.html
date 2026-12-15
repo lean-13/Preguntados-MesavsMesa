@@ -1,0 +1,1961 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Preguntados en Vivo - Torneo 1 vs 1 Online</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Poppins & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Poppins', 'sans-serif'],
+                    },
+                    animation: {
+                        'pop-in': 'popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards',
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        popIn: {
+                            '0%': { opacity: '0', transform: 'scale(0.92) translateY(8px)' },
+                            '100%': { opacity: '1', transform: 'scale(1) translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
+            min-height: 100vh;
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Estilos de la Ruleta */
+        .wheel-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 280px;
+            aspect-ratio: 1 / 1;
+            margin: 0 auto;
+        }
+
+        .wheel-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(255, 255, 255, 0.16);
+            overflow: hidden;
+            transition: transform 3.8s cubic-bezier(0.15, 0.88, 0.22, 1);
+            will-change: transform;
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -14px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            filter: drop-shadow(0 5px 6px rgba(0, 0, 0, 0.4));
+            transition: transform 0.1s ease;
+        }
+
+        .wheel-pointer.tick {
+            transform: translateX(-50%) rotate(-15deg);
+        }
+
+        .spin-center-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 74px;
+            height: 74px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ffffff, #f3f4f6);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35), inset 0 -3px 6px rgba(0, 0, 0, 0.1);
+            border: 4px solid #4f46e5;
+            z-index: 15;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .spin-center-btn:active:not(:disabled) {
+            transform: translate(-50%, -50%) scale(0.92);
+        }
+
+        .spin-center-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.85;
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.32);
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.03);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(99, 102, 241, 0.3);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+    <div id="app" class="min-h-screen flex flex-col max-w-lg mx-auto px-3.5 py-3.5 sm:py-5">
+
+        <!-- BARRA SUPERIOR GLOBAL -->
+        <header class="flex items-center justify-between mb-3.5 text-white">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-400 via-pink-500 to-indigo-500 flex items-center justify-center shadow-lg shrink-0">
+                    <i class="fa-solid fa-bolt text-white text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-display font-extrabold text-base sm:text-lg leading-tight tracking-tight">PREGUNTADOS</h1>
+                        <span class="px-1.5 py-0.5 rounded-md bg-emerald-400/20 border border-emerald-400/40 text-emerald-300 font-bold text-[10px] uppercase">1v1 Live</span>
+                    </div>
+                    <p id="header-subtitle" class="text-[11px] text-indigo-200 font-medium">Torneo Online • 11 Mesas</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- Pill de Mesa Actual (visible cuando ya eligió mesa) -->
+                <button id="header-table-pill" onclick="openChangeTableConfirm()" class="hidden px-2.5 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 border border-white/20 text-white font-display font-bold text-xs flex items-center gap-1.5 transition" title="Cambiar de mesa">
+                    <span id="header-table-badge" class="text-amber-300">Mesa 1</span>
+                    <i class="fa-solid fa-repeat text-[10px] opacity-80"></i>
+                </button>
+
+                <!-- Botón Sonido -->
+                <button id="btn-sound" onclick="toggleSound()" aria-label="Sonido"
+                    class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center text-white transition border border-white/10">
+                    <i id="sound-icon" class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- TOAST / NOTIFICACIÓN FLOTANTE -->
+        <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-2xl bg-gray-900/95 text-white text-xs font-bold shadow-xl border border-white/15 flex items-center gap-2 animate-pop-in">
+            <i id="toast-icon" class="fa-solid fa-circle-info text-amber-400"></i>
+            <span id="toast-msg">Mensaje</span>
+        </div>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 1: ELEGIR MESA (1 A 11) Y NOMBRE PERSONALIZADO     -->
+        <!-- ========================================================= -->
+        <main id="view-join-table" class="flex-1 flex flex-col justify-center animate-pop-in">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-col">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-700 font-display font-bold text-xs">
+                        <i class="fa-solid fa-bolt mr-1"></i> Ingreso Directo
+                    </span>
+                    <span id="auth-status-text" class="text-[11px] text-gray-400 flex items-center gap-1">
+                        <i class="fa-solid fa-circle-notch fa-spin text-indigo-500"></i> Conectando...
+                    </span>
+                </div>
+
+                <h2 class="font-display font-black text-2xl text-gray-900">¿Cuál es tu Mesa?</h2>
+                <p class="text-xs text-gray-500 mt-0.5 mb-4">Toca el número de tu mesa (1 al 11) y escribe el nombre de tu equipo.</p>
+
+                <!-- Cuadrícula táctil de las 11 mesas en tiempo real -->
+                <div id="table-selector-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2 mb-4">
+                    <!-- Generado dinámicamente con estado Libre / En línea -->
+                </div>
+
+                <!-- Input Nombre de la Mesa -->
+                <div class="bg-indigo-50/80 p-4 rounded-2xl border border-indigo-100 mb-4">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label for="input-team-name" class="text-xs font-bold text-indigo-900 uppercase">
+                            Nombre de <span id="selected-table-label" class="text-indigo-600">Mesa 1</span>
+                        </label>
+                        <button type="button" onclick="randomSingleTeamName()" class="text-[11px] font-bold text-indigo-600 hover:underline">
+                            <i class="fa-solid fa-dice"></i> Sugerir nombre
+                        </button>
+                    </div>
+                    <input type="text" id="input-team-name" maxlength="22" placeholder="Ej: Los Cerebritos"
+                        class="w-full px-3.5 py-3 rounded-xl border-2 border-indigo-200 focus:border-indigo-600 focus:outline-none font-display font-bold text-gray-900 bg-white">
+                </div>
+
+                <button id="btn-confirm-table" onclick="confirmTableRegistration()"
+                    class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:brightness-105 text-white font-display font-extrabold text-base shadow-lg shadow-indigo-500/30 active:scale-[0.98] transition flex items-center justify-center gap-2">
+                    <span>ENTRAR A COMPETIR</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 2: LOBBY MATCHMAKING 1 vs 1, MESAS Y RANKING     -->
+        <!-- ========================================================= -->
+        <main id="view-lobby" class="hidden flex-1 flex flex-col animate-pop-in">
+            
+            <!-- Navegación por Pestañas del Torneo -->
+            <div class="grid grid-cols-3 gap-1.5 bg-white/15 backdrop-blur-md p-1.5 rounded-2xl mb-3 border border-white/15">
+                <button onclick="switchLobbyTab('duels')" id="tab-btn-duels"
+                    class="py-2.5 rounded-xl font-display font-bold text-xs text-indigo-950 bg-white shadow-sm transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-swords"></i>
+                    <span>Jugar 1v1</span>
+                </button>
+                <button onclick="switchLobbyTab('tables')" id="tab-btn-tables"
+                    class="py-2.5 rounded-xl font-display font-bold text-xs text-white hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-users"></i>
+                    <span>Mesas (<span id="connected-count">0</span>/11)</span>
+                </button>
+                <button onclick="switchLobbyTab('ranking')" id="tab-btn-ranking"
+                    class="py-2.5 rounded-xl font-display font-bold text-xs text-white hover:bg-white/10 transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span>Ranking</span>
+                </button>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA A: MATCHMAKING AUTOMÁTICO 1 vs 1 -->
+            <div id="lobby-tab-duels" class="glass-panel rounded-3xl p-4 sm:p-5 flex-1 flex flex-col">
+                
+                <!-- Tarjeta de mi Mesa -->
+                <div class="flex items-center justify-between bg-indigo-50 border border-indigo-100 px-3.5 py-3 rounded-2xl mb-4">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span id="my-table-number-badge" class="w-10 h-10 rounded-xl bg-indigo-600 text-white font-display font-black text-sm flex items-center justify-center shrink-0 shadow-sm">
+                            #1
+                        </span>
+                        <div class="truncate">
+                            <p class="text-[10px] font-bold uppercase text-indigo-500">Tu Equipo en Línea</p>
+                            <p id="my-table-display" class="font-display font-extrabold text-base text-gray-900 truncate">Mesa 1</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openEditTableModal(myTableNum)" class="w-9 h-9 rounded-xl bg-white border border-indigo-200 text-indigo-600 hover:bg-indigo-50 flex items-center justify-center" title="Editar nombre">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="releaseAndChangeTable()" class="px-2.5 h-9 rounded-xl bg-white border border-gray-200 text-gray-600 hover:text-red-600 font-bold text-[11px] flex items-center gap-1" title="Liberar y cambiar de mesa">
+                            <i class="fa-solid fa-right-from-bracket"></i> Salir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ZONA PRINCIPAL DE EMPAREJAMIENTO AUTOMÁTICO -->
+                <div id="matchmaking-idle-box" class="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 rounded-3xl p-5 text-white text-center shadow-xl shadow-indigo-500/25 mb-4">
+                    <div class="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-bolt"></i>
+                    </div>
+                    <h3 class="font-display font-black text-xl">Duelo 1 vs 1 Automático</h3>
+                    <p class="text-xs text-indigo-100 mt-1 mb-4">
+                        Al tocar jugar, te emparejaremos al instante con otra mesa que esté esperando rival.
+                    </p>
+                    <button onclick="joinMatchmakingQueue()"
+                        class="w-full py-4 rounded-2xl bg-amber-400 hover:bg-amber-300 text-indigo-950 font-display font-black text-base uppercase tracking-wide shadow-lg active:scale-[0.98] transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-play"></i>
+                        <span>¡JUGAR 1 vs 1 AHORA!</span>
+                    </button>
+                    <p id="queue-status-hint" class="text-[11px] text-white/90 font-semibold mt-2.5">
+                        <i class="fa-solid fa-circle-dot text-emerald-300 mr-1"></i> Listo para buscar rival
+                    </p>
+                </div>
+
+                <!-- ESTADO: ESPERANDO RIVAL EN COLA -->
+                <div id="matchmaking-waiting-box" class="hidden bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 text-center mb-4 animate-pop-in">
+                    <div class="w-14 h-14 rounded-full bg-amber-400/25 text-amber-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-amber-200/70 text-amber-900 font-bold text-[10px] uppercase tracking-wider">
+                        En Cola de Emparejamiento
+                    </span>
+                    <h3 class="font-display font-black text-lg text-gray-900 mt-2">Esperando rival...</h3>
+                    <p class="text-xs text-gray-600 mt-1 mb-4">
+                        En cuanto otra mesa toque <strong>"¡Jugar 1 vs 1!"</strong>, el duelo comenzará automáticamente en ambos teléfonos.
+                    </p>
+                    <button onclick="leaveMatchmakingQueue()"
+                        class="w-full py-3 rounded-2xl bg-white border-2 border-gray-200 hover:border-red-300 text-gray-700 hover:text-red-600 font-display font-bold text-xs uppercase tracking-wider active:scale-95 transition">
+                        Cancelar búsqueda
+                    </button>
+                </div>
+
+                <!-- Duelos Activos Ahora (para mirar o volver a entrar si saliste) -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold text-gray-500 uppercase tracking-wider">Duelos en Vivo y Recientes</span>
+                    <button onclick="confirmFinishTournament()" class="text-xs font-bold text-amber-600 hover:text-amber-700 flex items-center gap-1">
+                        <i class="fa-solid fa-flag-checkered"></i> Ver Podio Final
+                    </button>
+                </div>
+
+                <div id="active-and-recent-duels-list" class="space-y-2 max-h-[220px] overflow-y-auto pr-1 flex-1">
+                    <div class="text-center py-6 text-gray-400 text-xs bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                        Ningún duelo activo todavía. ¡Sé el primero en buscar rival!
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA B: LAS 11 MESAS EN TIEMPO REAL -->
+            <div id="lobby-tab-tables" class="hidden glass-panel rounded-3xl p-4 sm:p-5 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-display font-extrabold text-lg text-gray-900">Las 11 Mesas</h3>
+                        <p class="text-xs text-gray-500">Estado en vivo de cada mesa del evento.</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-700 font-bold text-xs">
+                        En vivo
+                    </span>
+                </div>
+
+                <div id="lobby-tables-list" class="space-y-2 max-h-[390px] overflow-y-auto pr-1 flex-1">
+                    <!-- 11 Mesas en tiempo real -->
+                </div>
+            </div>
+
+            <!-- CONTENIDO PESTAÑA C: RANKING EN VIVO -->
+            <div id="lobby-tab-ranking" class="hidden glass-panel rounded-3xl p-4 sm:p-5 flex-1 flex flex-col">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="font-display font-extrabold text-lg text-gray-900">Tabla de Posiciones</h3>
+                        <p class="text-[11px] text-gray-500">Victoria: <strong>+3 pts</strong> • Empate: <strong>+1 pt</strong> • Desempate: Pts Trivia</p>
+                    </div>
+                    <i class="fa-solid fa-ranking-star text-2xl text-amber-500"></i>
+                </div>
+
+                <div id="live-standings-list" class="space-y-2 max-h-[390px] overflow-y-auto pr-1 flex-1">
+                    <!-- Ranking ordenado en tiempo real -->
+                </div>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 4: ARENA DE DUELO 1 vs 1 EN TIEMPO REAL          -->
+        <!-- ========================================================= -->
+        <main id="view-duel" class="hidden flex-1 flex flex-col justify-between animate-pop-in">
+            
+            <!-- Marcador 1 vs 1 Superior -->
+            <div class="glass-panel rounded-3xl p-3.5 sm:p-4 mb-3">
+                <div class="flex items-center justify-between mb-2">
+                    <button onclick="leaveDuelToLobby()" class="text-xs font-bold text-gray-400 hover:text-gray-700 flex items-center gap-1">
+                        <i class="fa-solid fa-chevron-left"></i> Lobby
+                    </button>
+                    <span id="duel-round-pill" class="px-3 py-0.5 rounded-full bg-indigo-100 text-indigo-700 font-display font-bold text-xs">
+                        Pregunta 1 de 5
+                    </span>
+                    <span id="duel-role-badge" class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px] uppercase">
+                        En Duelo
+                    </span>
+                </div>
+
+                <!-- Enfrentamiento Cara a Cara -->
+                <div class="grid grid-cols-11 items-center gap-1 text-center">
+                    <!-- Jugador 1 -->
+                    <div id="duel-p1-card" class="col-span-5 p-2.5 rounded-2xl bg-blue-50 border-2 border-blue-200 transition">
+                        <p id="duel-p1-name" class="font-display font-extrabold text-xs sm:text-sm text-gray-900 truncate">Mesa 1</p>
+                        <p id="duel-p1-score" class="font-display font-black text-xl sm:text-2xl text-blue-600 leading-tight mt-0.5">0</p>
+                        <p id="duel-p1-status" class="text-[10px] font-bold text-blue-500 mt-0.5">Listo</p>
+                    </div>
+
+                    <div class="col-span-1 font-display font-black text-xs text-gray-400">VS</div>
+
+                    <!-- Jugador 2 -->
+                    <div id="duel-p2-card" class="col-span-5 p-2.5 rounded-2xl bg-pink-50 border-2 border-pink-200 transition">
+                        <p id="duel-p2-name" class="font-display font-extrabold text-xs sm:text-sm text-gray-900 truncate">Mesa 2</p>
+                        <p id="duel-p2-score" class="font-display font-black text-xl sm:text-2xl text-pink-600 leading-tight mt-0.5">0</p>
+                        <p id="duel-p2-status" class="text-[10px] font-bold text-pink-500 mt-0.5">Listo</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE A DEL DUELO: GIRAR RULETA (SINCRONIZADO) -->
+            <div id="duel-phase-spin" class="my-auto flex flex-col items-center justify-center py-2">
+                <div class="wheel-wrapper">
+                    <div id="wheel-pointer" class="wheel-pointer">
+                        <svg width="38" height="42" viewBox="0 0 42 46" fill="none">
+                            <path d="M21 45L4 16C1.5 11.5 4.5 5 10 5H32C37.5 5 40.5 11.5 38 16L21 45Z" fill="#FFFFFF" stroke="#1E1B4B" stroke-width="4"/>
+                            <circle cx="21" cy="15" r="5" fill="#4F46E5"/>
+                        </svg>
+                    </div>
+
+                    <div id="wheel-spinner" class="wheel-container">
+                        <svg viewBox="0 0 400 400" class="w-full h-full block">
+                            <g id="wheel-segments"></g>
+                        </svg>
+                    </div>
+
+                    <button id="btn-duel-spin" onclick="triggerOnlineSpin()" class="spin-center-btn">
+                        <span class="font-display font-black text-indigo-950 text-xs">GIRAR</span>
+                        <i class="fa-solid fa-arrows-rotate text-indigo-600 text-xs mt-0.5"></i>
+                    </button>
+                </div>
+
+                <div class="mt-4 px-5 py-2.5 rounded-2xl bg-white/15 backdrop-blur-md border border-white/20 text-white text-center shadow-lg max-w-xs w-full">
+                    <p id="duel-spin-instruction" class="font-display font-bold text-xs sm:text-sm">
+                        Esperando giro de ruleta...
+                    </p>
+                </div>
+            </div>
+
+            <!-- FASE B DEL DUELO: PREGUNTA SIMULTÁNEA 1 vs 1 -->
+            <div id="duel-phase-question" class="hidden glass-panel rounded-3xl overflow-hidden flex-1 flex flex-col">
+                <!-- Cabecera Categoría + Reloj -->
+                <div id="dq-header" class="p-3.5 sm:p-4 text-white flex items-center justify-between bg-blue-600">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center text-base">
+                            <i id="dq-cat-icon" class="fa-solid fa-globe"></i>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold uppercase opacity-85">Categoría</p>
+                            <h3 id="dq-cat-name" class="font-display font-extrabold text-base leading-tight">Geografía</h3>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 bg-black/25 px-3 py-1 rounded-xl font-display font-extrabold text-base">
+                        <i class="fa-regular fa-clock text-xs"></i>
+                        <span id="dq-timer-text">18</span>s
+                    </div>
+                </div>
+
+                <!-- Barra de tiempo -->
+                <div class="w-full h-1.5 bg-gray-200">
+                    <div id="dq-timer-bar" class="h-full bg-emerald-500 transition-all duration-200 ease-linear" style="width: 100%"></div>
+                </div>
+
+                <!-- Pregunta y Opciones -->
+                <div class="p-4 sm:p-5 flex-1 flex flex-col justify-between overflow-y-auto">
+                    <p id="dq-text" class="font-display font-bold text-base sm:text-lg text-gray-900 leading-snug mb-4">
+                        Cargando pregunta...
+                    </p>
+
+                    <div id="dq-options" class="space-y-2.5">
+                        <!-- 4 opciones -->
+                    </div>
+
+                    <!-- Estado de espera del rival o resultado de la pregunta -->
+                    <div id="dq-round-result" class="hidden mt-4 p-3.5 rounded-2xl bg-gray-100 border border-gray-200 text-center animate-pop-in">
+                        <p id="dq-result-title" class="font-display font-extrabold text-sm sm:text-base text-gray-900"></p>
+                        <p id="dq-result-detail" class="text-xs text-gray-600 mt-0.5"></p>
+                        <button id="btn-duel-next-q" onclick="advanceDuelQuestion()" class="hidden mt-3 w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-xs uppercase tracking-wider shadow-md">
+                            Siguiente Pregunta <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FASE C DEL DUELO: RESULTADO FINAL DEL DUELO 1 vs 1 -->
+            <div id="duel-phase-summary" class="hidden glass-panel rounded-3xl p-6 text-center my-auto animate-pop-in">
+                <div class="w-16 h-16 rounded-3xl bg-amber-100 text-amber-500 flex items-center justify-center text-3xl mx-auto mb-3">
+                    <i class="fa-solid fa-medal"></i>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 font-bold text-xs uppercase">Duelo Finalizado</span>
+                <h3 id="duel-winner-headline" class="font-display font-black text-2xl text-gray-900 mt-2">
+                    ¡Ganó Mesa 1!
+                </h3>
+                <p id="duel-final-scoreline" class="font-display font-bold text-lg text-indigo-600 mt-1 mb-5">
+                    340 pts vs 210 pts
+                </p>
+
+                <button onclick="closeFinishedDuelToLobby()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-extrabold text-sm shadow-lg active:scale-95 transition">
+                    Volver al Lobby y Ver Tabla
+                </button>
+            </div>
+        </main>
+
+        <!-- ========================================================= -->
+        <!-- PANTALLA 5: PODIO FINAL DEL TORNEO (11 MESAS)             -->
+        <!-- ========================================================= -->
+        <main id="view-final-podium" class="hidden flex-1 flex flex-col animate-pop-in">
+            <div class="glass-panel rounded-3xl p-5 sm:p-6 flex-1 flex flex-col">
+                <div class="text-center mb-3">
+                    <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs uppercase tracking-wider mb-1">
+                        <i class="fa-solid fa-crown text-amber-500 mr-1"></i> Campeones del Torneo
+                    </span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl text-gray-900">Podio Final</h2>
+                </div>
+
+                <!-- Podio Top 3 -->
+                <div id="final-podium-3" class="grid grid-cols-3 gap-2 items-end pt-3 pb-4 px-1 border-b border-gray-100 mb-3">
+                    <!-- 2°, 1°, 3° -->
+                </div>
+
+                <!-- Tabla General 1° al 11° -->
+                <div class="flex items-center justify-between mb-1.5 px-1 text-[11px] font-bold text-gray-400 uppercase">
+                    <span>Posición y Mesa</span>
+                    <span>Pts Torneo (Trivia)</span>
+                </div>
+                <div id="final-all-11-list" class="space-y-1.5 max-h-[260px] overflow-y-auto pr-1 mb-4 flex-1">
+                    <!-- 11 mesas -->
+                </div>
+
+                <button onclick="backToLobbyFromPodium()" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-md active:scale-95 transition">
+                    Volver a la Sala del Torneo
+                </button>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- MODAL EDITAR NOMBRE DE MESA (ANFITRIÓN O JUGADOR) -->
+    <div id="modal-edit-table" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-5 shadow-2xl animate-pop-in">
+            <h3 class="font-display font-extrabold text-lg text-gray-900 mb-1">Editar Nombre de Mesa</h3>
+            <p id="edit-modal-subtitle" class="text-xs text-gray-500 mb-4">Mesa #1</p>
+            <input type="text" id="edit-modal-input" maxlength="22" class="w-full px-3.5 py-3 rounded-xl border-2 border-gray-200 focus:border-indigo-600 focus:outline-none font-display font-bold text-gray-900 mb-4">
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeEditTableModal()" class="py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">Cancelar</button>
+                <button onclick="saveEditedTableName()" class="py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL CONFIRMACIÓN PERSONALIZADA -->
+    <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl animate-pop-in text-center">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mx-auto mb-3">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h3 id="confirm-title" class="font-display font-extrabold text-lg text-gray-900">¿Cerrar Torneo?</h3>
+            <p id="confirm-msg" class="text-xs text-gray-500 mt-1 mb-5">Se proclamará al podio ganador con los puntos actuales.</p>
+            <div class="grid grid-cols-2 gap-2">
+                <button onclick="closeConfirm()" class="py-2.5 rounded-xl bg-gray-100 text-gray-700 font-bold text-xs">Cancelar</button>
+                <button id="confirm-yes-btn" class="py-2.5 rounded-xl bg-indigo-600 text-white font-bold text-xs">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- FIREBASE MODULE + LÓGICA COMPLETA MULTIJUGADOR 1 VS 1     -->
+    <!-- ========================================================= -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración Firebase del entorno (Torneo Global Directo sin Códigos)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'preguntados-11-mesas';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const TOURNAMENT_DOC_ID = 'torneo_global_11_mesas';
+
+        let app, auth, db;
+        let currentUser = null;
+        let tournamentUnsubscribe = null;
+        let roomData = null;
+
+        // Identidad local en el torneo
+        let myTableNum = null; // 1..11
+        let selectedTableInJoin = 1;
+        let editingTableNum = null;
+        let activeDuelId = null; // ID del duelo actual que estoy jugando o mirando
+
+        // Estado local de animación y temporizador
+        let localWheelAngle = 0;
+        let lastAnimatedSpinId = null;
+        let questionTimerInterval = null;
+        let soundEnabled = true;
+
+        /**
+         * CATEGORÍAS CLÁSICAS (6)
+         */
+        const CATEGORIES = [
+            { id: 'geografia', name: 'Geografía', color: '#2563EB', icon: 'fa-earth-americas', emoji: '🌍' },
+            { id: 'historia', name: 'Historia', color: '#EAB308', icon: 'fa-landmark', emoji: '🏛️' },
+            { id: 'arte', name: 'Arte y Literatura', color: '#EF4444', icon: 'fa-palette', emoji: '🎨' },
+            { id: 'ciencia', name: 'Ciencia y Naturaleza', color: '#10B981', icon: 'fa-flask', emoji: '🧪' },
+            { id: 'entretenimiento', name: 'Entretenimiento', color: '#EC4899', icon: 'fa-film', emoji: '🎬' },
+            { id: 'deportes', name: 'Deportes', color: '#F97316', icon: 'fa-futbol', emoji: '⚽' }
+        ];
+
+        /**
+         * BANCO DE 84 PREGUNTAS DE CULTURA GENERAL (14 POR CATEGORÍA)
+         */
+        const QUESTIONS_DB = [
+            // GEOGRAFÍA (14)
+            { cat: 'geografia', q: '¿Cuál es el país más grande del mundo por superficie territorial?', opts: ['Canadá', 'China', 'Rusia', 'Estados Unidos'], ans: 2 },
+            { cat: 'geografia', q: '¿Cuál es la capital de Australia?', opts: ['Sídney', 'Melbourne', 'Canberra', 'Perth'], ans: 2 },
+            { cat: 'geografia', q: '¿Qué estrecho separa a España de Marruecos?', opts: ['Estrecho de Bering', 'Estrecho de Gibraltar', 'Estrecho de Ormuz', 'Canal de la Mancha'], ans: 1 },
+            { cat: 'geografia', q: '¿Cuál es el río más caudaloso del planeta?', opts: ['Río Nilo', 'Río Amazonas', 'Río Yangtsé', 'Río Misisipi'], ans: 1 },
+            { cat: 'geografia', q: '¿En qué continente se encuentra el desierto del Sahara?', opts: ['Asia', 'África', 'América del Sur', 'Oceanía'], ans: 1 },
+            { cat: 'geografia', q: '¿Cuál es el país con mayor población del mundo?', opts: ['China', 'Estados Unidos', 'India', 'Indonesia'], ans: 2 },
+            { cat: 'geografia', q: '¿Qué cordillera atraviesa gran parte de América del Sur?', opts: ['Los Alpes', 'Montañas Rocosas', 'Cordillera de los Andes', 'El Himalaya'], ans: 2 },
+            { cat: 'geografia', q: '¿Cuál es la capital de Canadá?', opts: ['Toronto', 'Vancouver', 'Montreal', 'Ottawa'], ans: 3 },
+            { cat: 'geografia', q: '¿Qué océano baña las costas de California y Japón?', opts: ['Océano Atlántico', 'Océano Índico', 'Océano Pacífico', 'Océano Ártico'], ans: 2 },
+            { cat: 'geografia', q: '¿En qué país se encuentra la ciudad inca de Machu Picchu?', opts: ['Bolivia', 'Ecuador', 'Perú', 'Colombia'], ans: 2 },
+            { cat: 'geografia', q: '¿Cuál es el país más pequeño del mundo?', opts: ['Mónaco', 'Ciudad del Vaticano', 'San Marino', 'Malta'], ans: 1 },
+            { cat: 'geografia', q: '¿Qué isla es la más grande del mundo (sin contar continentes)?', opts: ['Madagascar', 'Groenlandia', 'Borneo', 'Nueva Guinea'], ans: 1 },
+            { cat: 'geografia', q: '¿Cuál es la capital de Japón?', opts: ['Kioto', 'Osaka', 'Tokio', 'Seúl'], ans: 2 },
+            { cat: 'geografia', q: '¿En qué país se encuentra el monte Kilimanjaro?', opts: ['Kenia', 'Tanzania', 'Etiopía', 'Sudáfrica'], ans: 1 },
+
+            // HISTORIA (14)
+            { cat: 'historia', q: '¿En qué año llegó Cristóbal Colón por primera vez a América?', opts: ['1482', '1492', '1502', '1519'], ans: 1 },
+            { cat: 'historia', q: '¿Quién fue el primer presidente de los Estados Unidos?', opts: ['Abraham Lincoln', 'Thomas Jefferson', 'George Washington', 'John Adams'], ans: 2 },
+            { cat: 'historia', q: '¿En qué año cayó el Muro de Berlín?', opts: ['1985', '1989', '1991', '1979'], ans: 1 },
+            { cat: 'historia', q: '¿Qué civilización construyó las pirámides de Guiza?', opts: ['Los Mayas', 'Los Romanos', 'Los Egipcios', 'Los Persas'], ans: 2 },
+            { cat: 'historia', q: '¿En qué año comenzó la Segunda Guerra Mundial?', opts: ['1914', '1936', '1939', '1941'], ans: 2 },
+            { cat: 'historia', q: '¿Quién fue la famosa reina del Antiguo Egipto aliada de Julio César?', opts: ['Nefertiti', 'Cleopatra', 'Hatshepsut', 'Isis'], ans: 1 },
+            { cat: 'historia', q: '¿Qué evento ocurrió el 20 de julio de 1969?', opts: ['Fin de la Guerra Fría', 'Llegada del hombre a la Luna', 'Invención de Internet', 'Caída de la URSS'], ans: 1 },
+            { cat: 'historia', q: '¿Cómo se llamaba el famoso barco que se hundió en 1912?', opts: ['Britannic', 'Lusitania', 'Titanic', 'Olympic'], ans: 2 },
+            { cat: 'historia', q: '¿Qué revolución comenzó en Francia en 1789?', opts: ['Revolución Industrial', 'Revolución Francesa', 'Revolución Rusa', 'Revolución Gloriosa'], ans: 1 },
+            { cat: 'historia', q: '¿Quién pintó el techo de la Capilla Sixtina?', opts: ['Leonardo da Vinci', 'Rafael Sanzio', 'Miguel Ángel', 'Donatello'], ans: 2 },
+            { cat: 'historia', q: '¿Qué imperio construyó el Coliseo en el siglo I?', opts: ['Imperio Griego', 'Imperio Romano', 'Imperio Bizantino', 'Imperio Otomano'], ans: 1 },
+            { cat: 'historia', q: '¿Quién lideró la independencia de la India mediante la no violencia?', opts: ['Nelson Mandela', 'Mahatma Gandhi', 'Jawaharlal Nehru', 'Dalai Lama'], ans: 1 },
+            { cat: 'historia', q: '¿En qué ciudad se lanzó la primera bomba atómica en 1945?', opts: ['Nagasaki', 'Tokio', 'Hiroshima', 'Kioto'], ans: 2 },
+            { cat: 'historia', q: '¿Quién descubrió la penicilina en 1928?', opts: ['Louis Pasteur', 'Alexander Fleming', 'Marie Curie', 'Robert Koch'], ans: 1 },
+
+            // ARTE Y LITERATURA (14)
+            { cat: 'arte', q: '¿Quién escribió "Don Quijote de la Mancha"?', opts: ['Lope de Vega', 'Miguel de Cervantes', 'Federico García Lorca', 'Gabriel García Márquez'], ans: 1 },
+            { cat: 'arte', q: '¿Qué pintor neerlandés pintó "La noche estrellada"?', opts: ['Rembrandt', 'Vincent van Gogh', 'Johannes Vermeer', 'Piet Mondrian'], ans: 1 },
+            { cat: 'arte', q: '¿Quién escribió "Cien años de soledad"?', opts: ['Mario Vargas Llosa', 'Julio Cortázar', 'Gabriel García Márquez', 'Jorge Luis Borges'], ans: 2 },
+            { cat: 'arte', q: '¿En qué museo de París se exhibe la "Mona Lisa"?', opts: ['Museo de Orsay', 'Centro Pompidou', 'Museo del Louvre', 'Museo Rodin'], ans: 2 },
+            { cat: 'arte', q: '¿Quién es el autor de "Romeo y Julieta"?', opts: ['Charles Dickens', 'William Shakespeare', 'Oscar Wilde', 'Molière'], ans: 1 },
+            { cat: 'arte', q: '¿Qué artista español pintó los relojes derretidos en "La persistencia de la memoria"?', opts: ['Pablo Picasso', 'Salvador Dalí', 'Joan Miró', 'Francisco de Goya'], ans: 1 },
+            { cat: 'arte', q: '¿Cómo se llama el fiel escudero de Don Quijote?', opts: ['Rocinante', 'Sancho Panza', 'Dulcinea', 'Lazarillo'], ans: 1 },
+            { cat: 'arte', q: '¿Qué escritora británica creó la saga de "Harry Potter"?', opts: ['J.R.R. Tolkien', 'J.K. Rowling', 'Agatha Christie', 'Suzanne Collins'], ans: 1 },
+            { cat: 'arte', q: '¿Quién pintó el famoso mural "Guernica"?', opts: ['Diego Rivera', 'Pablo Picasso', 'Frida Kahlo', 'El Greco'], ans: 1 },
+            { cat: 'arte', q: '¿Qué detective fue creado por Sir Arthur Conan Doyle?', opts: ['Hércules Poirot', 'Sherlock Holmes', 'Arsène Lupin', 'Philip Marlowe'], ans: 1 },
+            { cat: 'arte', q: '¿Quién escribió "El Principito"?', opts: ['Julio Verne', 'Antoine de Saint-Exupéry', 'Victor Hugo', 'Albert Camus'], ans: 1 },
+            { cat: 'arte', q: '¿Qué instrumento musical tocaba principalmente Beethoven?', opts: ['Violín', 'Flauta', 'Piano', 'Violonchelo'], ans: 2 },
+            { cat: 'arte', q: '¿Quién escribió la saga de "El Señor de los Anillos"?', opts: ['C.S. Lewis', 'J.R.R. Tolkien', 'George R.R. Martin', 'Isaac Asimov'], ans: 1 },
+            { cat: 'arte', q: '¿De qué nacionalidad era la pintora Frida Kahlo?', opts: ['Española', 'Colombiana', 'Mexicana', 'Argentina'], ans: 2 },
+
+            // CIENCIA Y NATURALEZA (14)
+            { cat: 'ciencia', q: '¿Cuál es el símbolo químico del oro?', opts: ['Ag', 'Or', 'Au', 'Fe'], ans: 2 },
+            { cat: 'ciencia', q: '¿Cuál es el planeta más grande del Sistema Solar?', opts: ['Saturno', 'Neptuno', 'Júpiter', 'Urano'], ans: 2 },
+            { cat: 'ciencia', q: '¿Qué gas absorben las plantas durante la fotosíntesis?', opts: ['Oxígeno', 'Nitrógeno', 'Dióxido de carbono', 'Hidrógeno'], ans: 2 },
+            { cat: 'ciencia', q: '¿Cuál es el animal terrestre más rápido del mundo?', opts: ['León', 'Guepardo', 'Antílope', 'Caballo'], ans: 1 },
+            { cat: 'ciencia', q: '¿Cuántos huesos tiene aproximadamente el cuerpo humano adulto?', opts: ['156', '206', '256', '306'], ans: 1 },
+            { cat: 'ciencia', q: '¿Qué científico formuló la Teoría de la Relatividad?', opts: ['Isaac Newton', 'Nikola Tesla', 'Albert Einstein', 'Stephen Hawking'], ans: 2 },
+            { cat: 'ciencia', q: '¿Cuál es el órgano más grande del cuerpo humano?', opts: ['El hígado', 'El cerebro', 'La piel', 'Los pulmones'], ans: 2 },
+            { cat: 'ciencia', q: '¿Cuál es el metal más abundante en la corteza terrestre?', opts: ['Hierro', 'Aluminio', 'Cobre', 'Plomo'], ans: 1 },
+            { cat: 'ciencia', q: '¿Qué tipo de animal es la ballena azul?', opts: ['Pez', 'Reptil', 'Mamífero', 'Anfibio'], ans: 2 },
+            { cat: 'ciencia', q: '¿A qué temperatura hierve el agua al nivel del mar?', opts: ['80 °C', '90 °C', '100 °C', '120 °C'], ans: 2 },
+            { cat: 'ciencia', q: '¿Cuál es el planeta conocido como el "Planeta Rojo"?', opts: ['Venus', 'Marte', 'Mercurio', 'Júpiter'], ans: 1 },
+            { cat: 'ciencia', q: '¿Qué vitamina obtenemos principalmente al tomar sol?', opts: ['Vitamina A', 'Vitamina C', 'Vitamina D', 'Vitamina B12'], ans: 2 },
+            { cat: 'ciencia', q: '¿Cuál es el hueso más largo del cuerpo humano?', opts: ['Húmero', 'Tibia', 'Fémur', 'Peroné'], ans: 2 },
+            { cat: 'ciencia', q: '¿Qué partícula subatómica tiene carga eléctrica negativa?', opts: ['Protón', 'Neutrón', 'Electrón', 'Positrón'], ans: 2 },
+
+            // ENTRETENIMIENTO (14)
+            { cat: 'entretenimiento', q: '¿Cómo se llama el vaquero protagonista de "Toy Story"?', opts: ['Buzz Lightyear', 'Woody', 'Jessie', 'Rex'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿Qué banda compuso "Bohemian Rhapsody"?', opts: ['The Beatles', 'Pink Floyd', 'Queen', 'The Rolling Stones'], ans: 2 },
+            { cat: 'entretenimiento', q: '¿Cuál es la película más taquillera de la historia del cine?', opts: ['Titanic', 'Avengers: Endgame', 'Avatar', 'Star Wars'], ans: 2 },
+            { cat: 'entretenimiento', q: '¿Cómo se llama la cafetería de la serie "Friends"?', opts: ['MacLaren’s', 'Central Perk', 'Monk’s Café', 'Luke’s Diner'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿Qué superhéroe usa un escudo de vibranio?', opts: ['Iron Man', 'Thor', 'Capitán América', 'Hulk'], ans: 2 },
+            { cat: 'entretenimiento', q: '¿Quién canta el éxito mundial "Thriller"?', opts: ['Prince', 'Michael Jackson', 'Madonna', 'Elton John'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿En qué ciudad ficticia vive Batman?', opts: ['Metrópolis', 'Star City', 'Gotham City', 'Central City'], ans: 2 },
+            { cat: 'entretenimiento', q: '¿Cómo se llama el ogro verde de DreamWorks?', opts: ['Sulley', 'Shrek', 'Hulk', 'Mike Wazowski'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿Qué serie está ambientada en el pueblo de Hawkins?', opts: ['Dark', 'Stranger Things', 'Black Mirror', 'The Witcher'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿Cuál es el nombre del león protagonista de "El Rey León"?', opts: ['Mufasa', 'Scar', 'Simba', 'Timón'], ans: 2 },
+            { cat: 'entretenimiento', q: '¿Qué instrumento toca Lisa Simpson?', opts: ['Trompeta', 'Saxofón', 'Clarinete', 'Violín'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿Quién interpretó a Jack Dawson en "Titanic"?', opts: ['Brad Pitt', 'Matt Damon', 'Leonardo DiCaprio', 'Tom Cruise'], ans: 2 },
+            { cat: 'entretenimiento', q: '¿Cómo se llama el martillo mágico de Thor?', opts: ['Excalibur', 'Mjölnir', 'Stormbreaker', 'Gungnir'], ans: 1 },
+            { cat: 'entretenimiento', q: '¿Qué videojuego tiene como protagonista a un fontanero llamado Mario?', opts: ['Sega', 'Nintendo', 'Atari', 'PlayStation'], ans: 1 },
+
+            // DEPORTES (14)
+            { cat: 'deportes', q: '¿Cada cuántos años se celebra el Mundial de Fútbol de la FIFA?', opts: ['Cada 2 años', 'Cada 3 años', 'Cada 4 años', 'Cada 5 años'], ans: 2 },
+            { cat: 'deportes', q: '¿Cuántos jugadores por equipo hay en cancha en básquetbol?', opts: ['5 jugadores', '6 jugadores', '7 jugadores', '11 jugadores'], ans: 0 },
+            { cat: 'deportes', q: '¿Qué país ganó el Mundial de Fútbol de Catar 2022?', opts: ['Francia', 'Brasil', 'Argentina', 'Croacia'], ans: 2 },
+            { cat: 'deportes', q: '¿En qué deporte destacó mundialmente Michael Jordan?', opts: ['Béisbol', 'Básquetbol', 'Fútbol Americano', 'Golf'], ans: 1 },
+            { cat: 'deportes', q: '¿Cuál es el torneo de tenis más antiguo jugado en césped?', opts: ['Roland Garros', 'US Open', 'Wimbledon', 'Abierto de Australia'], ans: 2 },
+            { cat: 'deportes', q: '¿Cuántos anillos tiene la bandera olímpica?', opts: ['4 anillos', '5 anillos', '6 anillos', '7 anillos'], ans: 1 },
+            { cat: 'deportes', q: '¿Quién es el máximo ganador histórico del Balón de Oro?', opts: ['Cristiano Ronaldo', 'Lionel Messi', 'Johan Cruyff', 'Michel Platini'], ans: 1 },
+            { cat: 'deportes', q: '¿De qué país es originario el velocista Usain Bolt?', opts: ['Estados Unidos', 'Trinidad y Tobago', 'Jamaica', 'Kenia'], ans: 2 },
+            { cat: 'deportes', q: '¿Cuántos puntos vale un "try" en el rugby?', opts: ['3 puntos', '5 puntos', '6 puntos', '7 puntos'], ans: 1 },
+            { cat: 'deportes', q: '¿Qué país ha ganado más Mundiales de Fútbol masculino?', opts: ['Alemania', 'Italia', 'Argentina', 'Brasil'], ans: 3 },
+            { cat: 'deportes', q: '¿Cuál es la distancia oficial de una maratón?', opts: ['21,097 km', '40,000 km', '42,195 km', '50,000 km'], ans: 2 },
+            { cat: 'deportes', q: '¿Cuántos sets se necesitan ganar para vencer en un Grand Slam masculino de tenis?', opts: ['2 sets', '3 sets', '4 sets', '5 sets'], ans: 1 },
+            { cat: 'deportes', q: '¿En qué deporte se utiliza el término "strike" al derribar todos los bolos?', opts: ['Golf', 'Bowling (Bolos)', 'Béisbol', 'Críquet'], ans: 1 },
+            { cat: 'deportes', q: '¿Qué país organizó los Juegos Olímpicos de 2024?', opts: ['Japón', 'Estados Unidos', 'Francia', 'Reino Unido'], ans: 2 }
+        ];
+
+        const FUN_NAMES = [
+            "Los Cerebritos", "Mesa VIP", "Los Invencibles", "Mentes Brillantes",
+            "Los Cracks", "Equipo Dinamita", "Los Sabiondos", "La Banda del Fondo",
+            "Los Campeones", "Sin Miedo al Éxito", "Los Genios", "Pura Sabiduría"
+        ];
+
+        /**
+         * SINTETIZADOR WEB AUDIO API
+         */
+        const AudioFX = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AC = window.AudioContext || window.webkitAudioContext;
+                    if (AC) this.ctx = new AC();
+                }
+                if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+            },
+            tick() {
+                if (!soundEnabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = 'triangle';
+                o.frequency.setValueAtTime(520, this.ctx.currentTime);
+                o.frequency.exponentialRampToValueAtTime(180, this.ctx.currentTime + 0.04);
+                g.gain.setValueAtTime(0.14, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.04);
+                o.connect(g); g.connect(this.ctx.destination);
+                o.start(); o.stop(this.ctx.currentTime + 0.045);
+            },
+            correct() {
+                if (!soundEnabled) return;
+                this.init();
+                if (!this.ctx) return;
+                [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+                    const o = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    const t = this.ctx.currentTime + i * 0.07;
+                    o.frequency.setValueAtTime(f, t);
+                    g.gain.setValueAtTime(0.16, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                    o.connect(g); g.connect(this.ctx.destination);
+                    o.start(t); o.stop(t + 0.23);
+                });
+            },
+            wrong() {
+                if (!soundEnabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const o = this.ctx.createOscillator();
+                const g = this.ctx.createGain();
+                o.type = 'sawtooth';
+                o.frequency.setValueAtTime(210, this.ctx.currentTime);
+                o.frequency.linearRampToValueAtTime(125, this.ctx.currentTime + 0.32);
+                g.gain.setValueAtTime(0.15, this.ctx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.33);
+                o.connect(g); g.connect(this.ctx.destination);
+                o.start(); o.stop(this.ctx.currentTime + 0.34);
+            },
+            victory() {
+                if (!soundEnabled) return;
+                this.init();
+                if (!this.ctx) return;
+                const notes = [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50];
+                const times = [0, 0.12, 0.24, 0.36, 0.5, 0.64];
+                notes.forEach((f, i) => {
+                    const o = this.ctx.createOscillator();
+                    const g = this.ctx.createGain();
+                    o.type = 'triangle';
+                    const t = this.ctx.currentTime + times[i];
+                    o.frequency.setValueAtTime(f, t);
+                    g.gain.setValueAtTime(0.18, t);
+                    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+                    o.connect(g); g.connect(this.ctx.destination);
+                    o.start(t); o.stop(t + 0.33);
+                });
+            }
+        };
+
+        function getTournamentDocRef() {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'tournaments', TOURNAMENT_DOC_ID);
+        }
+
+        function createInitialTournamentState() {
+            const initialTables = {};
+            for (let i = 1; i <= 11; i++) {
+                initialTables[i] = {
+                    num: i,
+                    name: `Mesa ${i}`,
+                    ownerUid: null,
+                    connected: false,
+                    status: 'idle', // 'idle' | 'waiting' | 'dueling'
+                    waitingSince: null,
+                    currentDuelId: null,
+                    matchPoints: 0,
+                    triviaPoints: 0,
+                    played: 0,
+                    won: 0
+                };
+            }
+            return {
+                status: 'lobby', // 'lobby' | 'finished'
+                createdAt: Date.now(),
+                tables: initialTables,
+                usedQuestions: [],
+                duels: {}, // mapa de duelos por duelId (permite múltiples duelos 1v1 simultáneos!)
+                recentMatches: [] // historial de últimos duelos finalizados
+            };
+        }
+
+        /**
+         * INICIALIZACIÓN FIREBASE & SUSCRIPCIÓN DIRECTA AL TORNEO
+         */
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                showToast('Error: Configuración de Firebase no encontrada', 'fa-triangle-exclamation');
+                return;
+            }
+            app = initializeApp(firebaseConfig);
+            auth = getAuth(app);
+            db = getFirestore(app);
+
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.error("Error de autenticación:", err);
+                await signInAnonymously(auth);
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    const statusEl = document.getElementById('auth-status-text');
+                    if (statusEl) {
+                        statusEl.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500"></i> En vivo`;
+                    }
+                    await ensureTournamentAndSubscribe();
+                }
+            });
+        }
+
+        async function ensureTournamentAndSubscribe() {
+            const docRef = getTournamentDocRef();
+            try {
+                const snap = await getDoc(docRef);
+                if (!snap.exists()) {
+                    await setDoc(docRef, createInitialTournamentState());
+                }
+            } catch (e) {
+                console.error("Error inicializando documento del torneo:", e);
+            }
+
+            if (tournamentUnsubscribe) tournamentUnsubscribe();
+
+            let firstSnapshot = true;
+            tournamentUnsubscribe = onSnapshot(docRef, (docSnap) => {
+                if (!docSnap.exists()) return;
+                roomData = docSnap.data();
+
+                // Detectar si este dispositivo ya tenía una mesa reclamada
+                let foundTable = null;
+                for (let i = 1; i <= 11; i++) {
+                    if (roomData.tables?.[i]?.ownerUid === currentUser.uid && roomData.tables?.[i]?.connected) {
+                        foundTable = i;
+                        break;
+                    }
+                }
+                myTableNum = foundTable;
+
+                if (firstSnapshot) {
+                    firstSnapshot = false;
+                    if (myTableNum) {
+                        showScreen('lobby');
+                    } else {
+                        // Elegir por defecto la primera mesa libre
+                        for (let i = 1; i <= 11; i++) {
+                            if (!roomData.tables?.[i]?.connected) {
+                                selectedTableInJoin = i;
+                                break;
+                            }
+                        }
+                        selectTableChip(selectedTableInJoin);
+                        showScreen('join-table');
+                    }
+                }
+
+                syncUIWithTournamentData();
+            }, (err) => {
+                console.error("Error en tiempo real:", err);
+            });
+        }
+
+        /**
+         * SELECCIÓN DE MESA (1 A 11) Y NOMBRE PERSONALIZADO
+         */
+        function renderTableSelectorGrid() {
+            const grid = document.getElementById('table-selector-grid');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= 11; i++) {
+                const t = roomData?.tables?.[i];
+                const isTaken = t && t.connected && t.ownerUid && t.ownerUid !== currentUser?.uid;
+                const isSelected = i === selectedTableInJoin;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.onclick = () => selectTableChip(i);
+
+                let cls = 'p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ';
+                if (isSelected) {
+                    cls += 'border-indigo-600 bg-indigo-600 text-white shadow-md scale-[1.02]';
+                } else if (isTaken) {
+                    cls += 'border-amber-200 bg-amber-50/80 text-gray-700';
+                } else {
+                    cls += 'border-gray-200 bg-gray-50 hover:border-indigo-300 text-gray-800';
+                }
+
+                btn.className = cls;
+                btn.innerHTML = `
+                    <div class="flex items-center justify-between w-full">
+                        <span class="font-display font-black text-xs">Mesa ${i}</span>
+                        ${isTaken
+                            ? '<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 font-bold text-[9px]">Ocupada</span>'
+                            : '<span class="w-2 h-2 rounded-full bg-emerald-400"></span>'}
+                    </div>
+                    <span class="text-[10px] truncate w-full mt-1 opacity-90 font-medium">${t ? t.name : 'Disponible'}</span>
+                `;
+                grid.appendChild(btn);
+            }
+        }
+
+        window.selectTableChip = function(num) {
+            selectedTableInJoin = num;
+            document.getElementById('selected-table-label').textContent = `Mesa ${num}`;
+            const currentName = roomData?.tables?.[num]?.name || `Mesa ${num}`;
+            document.getElementById('input-team-name').value = currentName;
+            renderTableSelectorGrid();
+        };
+
+        window.randomSingleTeamName = function() {
+            const pick = FUN_NAMES[Math.floor(Math.random() * FUN_NAMES.length)];
+            document.getElementById('input-team-name').value = pick;
+            AudioFX.tick();
+        };
+
+        window.confirmTableRegistration = async function() {
+            if (!currentUser) {
+                showToast('Conectando al servidor...');
+                return;
+            }
+            AudioFX.init();
+            const rawName = document.getElementById('input-team-name').value.trim();
+            const finalName = rawName || `Mesa ${selectedTableInJoin}`;
+
+            const btn = document.getElementById('btn-confirm-table');
+            btn.disabled = true;
+
+            try {
+                const updates = {};
+                if (myTableNum && myTableNum !== selectedTableInJoin) {
+                    updates[`tables.${myTableNum}.ownerUid`] = null;
+                    updates[`tables.${myTableNum}.connected`] = false;
+                    updates[`tables.${myTableNum}.status`] = 'idle';
+                    updates[`tables.${myTableNum}.waitingSince`] = null;
+                }
+
+                updates[`tables.${selectedTableInJoin}.name`] = finalName;
+                updates[`tables.${selectedTableInJoin}.ownerUid`] = currentUser.uid;
+                updates[`tables.${selectedTableInJoin}.connected`] = true;
+                updates[`tables.${selectedTableInJoin}.status`] = 'idle';
+                updates[`tables.${selectedTableInJoin}.waitingSince`] = null;
+                updates[`tables.${selectedTableInJoin}.currentDuelId`] = null;
+
+                await updateDoc(getTournamentDocRef(), updates);
+                myTableNum = selectedTableInJoin;
+                AudioFX.correct();
+                showScreen('lobby');
+                showToast(`¡Bienvenido, ${finalName}!`);
+            } catch (err) {
+                console.error("Error registrando mesa:", err);
+                showToast('Error al registrar tu mesa. Intenta de nuevo.');
+            } finally {
+                btn.disabled = false;
+            }
+        };
+
+        window.releaseAndChangeTable = async function() {
+            if (!myTableNum || !currentUser) {
+                showScreen('join-table');
+                return;
+            }
+            const oldNum = myTableNum;
+            myTableNum = null;
+            window._userManuallyLeftDuel = false;
+            await updateDoc(getTournamentDocRef(), {
+                [`tables.${oldNum}.ownerUid`]: null,
+                [`tables.${oldNum}.connected`]: false,
+                [`tables.${oldNum}.status`]: 'idle',
+                [`tables.${oldNum}.waitingSince`]: null,
+                [`tables.${oldNum}.currentDuelId`]: null
+            });
+            document.getElementById('header-table-pill').classList.add('hidden');
+            renderTableSelectorGrid();
+            showScreen('join-table');
+            showToast(`Mesa ${oldNum} liberada`);
+        };
+
+        window.openChangeTableConfirm = function() {
+            document.getElementById('confirm-title').textContent = '¿Cambiar de Mesa?';
+            document.getElementById('confirm-msg').textContent = `Se liberará la Mesa ${myTableNum} para que puedas elegir otro número.`;
+            document.getElementById('confirm-yes-btn').onclick = async () => {
+                closeConfirm();
+                await releaseAndChangeTable();
+            };
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        };
+
+        /**
+         * EMPAREJAMIENTO AUTOMÁTICO (COLA DE ESPERA 1 vs 1 CON TRANSACCIÓN)
+         */
+        window.joinMatchmakingQueue = async function() {
+            if (!myTableNum || !currentUser) return;
+            AudioFX.init();
+            const docRef = getTournamentDocRef();
+
+            try {
+                let matchedOpponentNum = null;
+
+                await runTransaction(db, async (transaction) => {
+                    const snap = await transaction.get(docRef);
+                    if (!snap.exists()) return;
+                    const data = snap.data();
+                    const tables = data.tables || {};
+                    const me = tables[myTableNum];
+
+                    if (!me) return;
+                    // Si ya estoy en un duelo activo, no hacer nada
+                    if (me.status === 'dueling' && me.currentDuelId && data.duels?.[me.currentDuelId]) {
+                        return;
+                    }
+
+                    // Buscar otra mesa que ya esté esperando rival (la que lleve más tiempo esperando)
+                    let candidate = null;
+                    for (let i = 1; i <= 11; i++) {
+                        if (i === myTableNum) continue;
+                        const t = tables[i];
+                        if (t && t.connected && t.status === 'waiting') {
+                            if (!candidate || (t.waitingSince || 0) < (candidate.waitingSince || 0)) {
+                                candidate = t;
+                            }
+                        }
+                    }
+
+                    if (candidate) {
+                        // ¡HAY RIVAL ESPERANDO! Crear duelo 1 vs 1 automático
+                        matchedOpponentNum = candidate.num;
+                        const newDuelId = `duel_${candidate.num}_vs_${myTableNum}_${Date.now()}`;
+                        const totalQ = 5; // Al mejor de 5 preguntas
+
+                        const duelObj = {
+                            id: newDuelId,
+                            t1: candidate.num,
+                            t2: myTableNum,
+                            totalQ: totalQ,
+                            qIndex: 0,
+                            phase: 'spin',
+                            spinnerTable: candidate.num,
+                            spinId: null,
+                            spinTargetCatIndex: 0,
+                            spinAngle: 0,
+                            currentCategory: null,
+                            currentQuestionIndex: null,
+                            questionStartTime: null,
+                            s1: 0,
+                            s2: 0,
+                            ans1: null,
+                            ans2: null,
+                            status: 'active',
+                            createdAt: Date.now()
+                        };
+
+                        transaction.update(docRef, {
+                            [`duels.${newDuelId}`]: duelObj,
+                            [`tables.${candidate.num}.status`]: 'dueling',
+                            [`tables.${candidate.num}.waitingSince`]: null,
+                            [`tables.${candidate.num}.currentDuelId`]: newDuelId,
+                            [`tables.${myTableNum}.status`]: 'dueling',
+                            [`tables.${myTableNum}.waitingSince`]: null,
+                            [`tables.${myTableNum}.currentDuelId`]: newDuelId
+                        });
+                    } else {
+                        // Nadie esperando aún -> Poner mi mesa en cola de espera
+                        transaction.update(docRef, {
+                            [`tables.${myTableNum}.status`]: 'waiting',
+                            [`tables.${myTableNum}.waitingSince`]: Date.now(),
+                            [`tables.${myTableNum}.currentDuelId`]: null
+                        });
+                    }
+                });
+
+                window._userManuallyLeftDuel = false;
+                if (matchedOpponentNum) {
+                    const oppName = roomData?.tables?.[matchedOpponentNum]?.name || `Mesa ${matchedOpponentNum}`;
+                    AudioFX.correct();
+                    showToast(`¡Rival encontrado! vs ${oppName}`);
+                } else {
+                    AudioFX.tick();
+                    showToast('Buscando rival en línea...');
+                }
+            } catch (err) {
+                console.error("Error en matchmaking:", err);
+                showToast('Error al buscar rival. Intenta de nuevo.');
+            }
+        };
+
+        window.leaveMatchmakingQueue = async function() {
+            if (!myTableNum) return;
+            await updateDoc(getTournamentDocRef(), {
+                [`tables.${myTableNum}.status`]: 'idle',
+                [`tables.${myTableNum}.waitingSince`]: null
+            });
+            showToast('Búsqueda cancelada');
+        };
+
+        /**
+         * SINCRONIZACIÓN EN TIEMPO REAL DE TODA LA INTERFAZ
+         */
+        function syncUIWithTournamentData() {
+            if (!roomData) return;
+
+            // Actualizar cuadrícula de ingreso si está visible
+            if (getActiveScreen() === 'join-table') {
+                renderTableSelectorGrid();
+            }
+
+            // Actualizar cabecera y tarjeta de mi mesa
+            const headerPill = document.getElementById('header-table-pill');
+            if (myTableNum && roomData.tables?.[myTableNum]) {
+                const me = roomData.tables[myTableNum];
+                headerPill.classList.remove('hidden');
+                document.getElementById('header-table-badge').textContent = `Mesa ${myTableNum}`;
+                document.getElementById('my-table-number-badge').textContent = `#${myTableNum}`;
+                document.getElementById('my-table-display').textContent = me.name;
+
+                // Estado de cola de espera vs listo para jugar
+                const idleBox = document.getElementById('matchmaking-idle-box');
+                const waitingBox = document.getElementById('matchmaking-waiting-box');
+                if (me.status === 'waiting') {
+                    idleBox.classList.add('hidden');
+                    waitingBox.classList.remove('hidden');
+                } else {
+                    idleBox.classList.remove('hidden');
+                    waitingBox.classList.add('hidden');
+                }
+            } else {
+                headerPill.classList.add('hidden');
+            }
+
+            // Contar mesas conectadas y cuántas están esperando rival
+            let connectedCount = 0;
+            let waitingCount = 0;
+            for (let i = 1; i <= 11; i++) {
+                const t = roomData.tables?.[i];
+                if (t?.connected) connectedCount++;
+                if (t?.connected && t?.status === 'waiting' && i !== myTableNum) waitingCount++;
+            }
+            document.getElementById('connected-count').textContent = connectedCount;
+
+            const hintEl = document.getElementById('queue-status-hint');
+            if (hintEl) {
+                if (waitingCount > 0) {
+                    hintEl.innerHTML = `<i class="fa-solid fa-fire text-amber-300 mr-1 animate-pulse"></i> ¡Hay ${waitingCount} mesa esperando rival ahora mismo!`;
+                } else {
+                    hintEl.innerHTML = `<i class="fa-solid fa-circle-dot text-emerald-300 mr-1"></i> ${connectedCount} mesas conectadas en el torneo`;
+                }
+            }
+
+            // Renderizar listas de mesas, ranking y duelos activos/recientes
+            renderLobbyTablesList();
+            renderLiveStandings();
+            renderActiveAndRecentDuels();
+
+            // Si el torneo fue marcado como finalizado -> mostrar Podio
+            if (roomData.status === 'finished') {
+                renderFinalPodium();
+                showScreen('final-podium');
+                return;
+            }
+
+            // Verificar si mi mesa está asignada a un duelo activo
+            const myTableObj = myTableNum ? roomData.tables?.[myTableNum] : null;
+            const myAssignedDuelId = myTableObj?.currentDuelId;
+            const myDuel = myAssignedDuelId ? roomData.duels?.[myAssignedDuelId] : null;
+
+            if (myDuel && myDuel.status !== 'closed') {
+                activeDuelId = myDuel.id;
+                if (getActiveScreen() === 'lobby' && !window._userManuallyLeftDuel) {
+                    showScreen('duel');
+                }
+            }
+
+            // Si estamos dentro de la pantalla de duelo, actualizar el duelo que estamos viendo
+            if (getActiveScreen() === 'duel') {
+                const duelToRender = activeDuelId ? roomData.duels?.[activeDuelId] : null;
+                if (duelToRender && duelToRender.status !== 'closed') {
+                    renderActiveDuelArena(duelToRender);
+                } else {
+                    clearInterval(questionTimerInterval);
+                    activeDuelId = null;
+                    showScreen('lobby');
+                }
+            }
+        }
+
+        function renderLobbyTablesList() {
+            const container = document.getElementById('lobby-tables-list');
+            if (!container) return;
+            container.innerHTML = '';
+
+            for (let i = 1; i <= 11; i++) {
+                const t = roomData.tables[i];
+                const canEdit = myTableNum === i;
+                let statusBadge = '<span class="text-[11px] text-gray-400">○ Disponible</span>';
+                if (t.connected) {
+                    if (t.status === 'waiting') {
+                        statusBadge = '<span class="text-[11px] text-amber-600 font-bold">⏳ Buscando rival...</span>';
+                    } else if (t.status === 'dueling') {
+                        statusBadge = '<span class="text-[11px] text-pink-600 font-bold">⚔️ Jugando duelo 1v1</span>';
+                    } else {
+                        statusBadge = '<span class="text-[11px] text-emerald-600 font-semibold">● En línea</span>';
+                    }
+                }
+
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-2xl border ${t.connected ? 'bg-white border-indigo-100 shadow-xs' : 'bg-gray-50 border-gray-100'}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-8 h-8 rounded-xl ${t.connected ? 'bg-indigo-600 text-white' : 'bg-gray-200 text-gray-600'} font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                            #${i}
+                        </span>
+                        <div class="truncate">
+                            <p class="font-bold text-sm text-gray-900 truncate">${t.name}</p>
+                            ${statusBadge}
+                        </div>
+                    </div>
+                    ${canEdit ? `
+                        <button onclick="openEditTableModal(${i})" class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                    ` : ''}
+                `;
+                container.appendChild(row);
+            }
+        }
+
+        function renderActiveAndRecentDuels() {
+            const list = document.getElementById('active-and-recent-duels-list');
+            if (!list) return;
+
+            const activeDuels = Object.values(roomData.duels || {}).filter(d => d && d.status !== 'closed');
+            const recents = roomData.recentMatches || [];
+
+            if (activeDuels.length === 0 && recents.length === 0) {
+                list.innerHTML = `
+                    <div class="text-center py-6 px-4 text-gray-400 text-xs bg-gray-50 rounded-2xl border border-dashed border-gray-200">
+                        Ningún duelo activo todavía. ¡Toca <strong>"¡Jugar 1 vs 1 Ahora!"</strong> para emparejarte!
+                    </div>
+                `;
+                return;
+            }
+
+            list.innerHTML = '';
+
+            // Primero los duelos en vivo
+            activeDuels.forEach(d => {
+                const n1 = roomData.tables[d.t1]?.name || `Mesa ${d.t1}`;
+                const n2 = roomData.tables[d.t2]?.name || `Mesa ${d.t2}`;
+                const isMine = (myTableNum === d.t1 || myTableNum === d.t2);
+
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border flex items-center justify-between gap-2 ${isMine ? 'bg-amber-50 border-amber-300' : 'bg-indigo-50/60 border-indigo-200'}`;
+                card.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <span class="px-2 py-0.5 rounded bg-red-500 text-white font-extrabold text-[9px] uppercase animate-pulse">
+                            🔴 En Vivo • Preg. ${d.qIndex + 1}/${d.totalQ}
+                        </span>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-gray-900 truncate mt-1">
+                            ${n1} <span class="text-pink-600">vs</span> ${n2}
+                        </p>
+                    </div>
+                    <button onclick="watchOrRejoinDuel('${d.id}')" class="px-3 py-2 rounded-xl ${isMine ? 'bg-amber-500 text-white' : 'bg-indigo-600 text-white'} font-display font-bold text-xs shrink-0 active:scale-95 transition">
+                        ${isMine ? 'Volver' : 'Mirar'}
+                    </button>
+                `;
+                list.appendChild(card);
+            });
+
+            // Luego historial reciente
+            recents.slice(0, 8).forEach(m => {
+                const n1 = roomData.tables[m.t1]?.name || `Mesa ${m.t1}`;
+                const n2 = roomData.tables[m.t2]?.name || `Mesa ${m.t2}`;
+                const card = document.createElement('div');
+                card.className = 'p-2.5 rounded-2xl bg-gray-50 border border-gray-200/80 flex items-center justify-between gap-2';
+                card.innerHTML = `
+                    <div class="min-w-0">
+                        <p class="font-bold text-xs text-gray-800 truncate">
+                            <span class="${m.winner === m.t1 ? 'text-emerald-600 font-extrabold' : ''}">${n1}</span>
+                            <span class="text-gray-400 mx-1">vs</span>
+                            <span class="${m.winner === m.t2 ? 'text-emerald-600 font-extrabold' : ''}">${n2}</span>
+                        </p>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-lg bg-gray-200 font-display font-extrabold text-[11px] text-gray-700 shrink-0">
+                        ${m.s1} - ${m.s2}
+                    </span>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        window.watchOrRejoinDuel = function(duelId) {
+            activeDuelId = duelId;
+            window._userManuallyLeftDuel = false;
+            showScreen('duel');
+            if (roomData?.duels?.[duelId]) {
+                renderActiveDuelArena(roomData.duels[duelId]);
+            }
+        };
+
+        window.openEditTableModal = function(tableNum) {
+            if (!tableNum) return;
+            editingTableNum = tableNum;
+            document.getElementById('edit-modal-subtitle').textContent = `Mesa #${tableNum}`;
+            document.getElementById('edit-modal-input').value = roomData.tables[tableNum].name;
+            document.getElementById('modal-edit-table').classList.remove('hidden');
+        };
+
+        window.closeEditTableModal = function() {
+            document.getElementById('modal-edit-table').classList.add('hidden');
+        };
+
+        window.saveEditedTableName = async function() {
+            if (!editingTableNum) return;
+            const val = document.getElementById('edit-modal-input').value.trim();
+            if (!val) return;
+            await updateDoc(getTournamentDocRef(), {
+                [`tables.${editingTableNum}.name`]: val
+            });
+            closeEditTableModal();
+            showToast('Nombre actualizado');
+        };
+
+        /**
+         * ARENA DEL DUELO 1 vs 1 EN TIEMPO REAL (SOPORTA MÚLTIPLES DUELOS SIMULTÁNEOS)
+         */
+        window.leaveDuelToLobby = function() {
+            window._userManuallyLeftDuel = true;
+            clearInterval(questionTimerInterval);
+            showScreen('lobby');
+        };
+
+        function renderActiveDuelArena(duel) {
+            const t1Obj = roomData.tables[duel.t1];
+            const t2Obj = roomData.tables[duel.t2];
+            const amIP1 = myTableNum === duel.t1;
+            const amIP2 = myTableNum === duel.t2;
+            const amIDuelist = amIP1 || amIP2;
+
+            document.getElementById('duel-round-pill').textContent = `Pregunta ${Math.min(duel.qIndex + 1, duel.totalQ)} de ${duel.totalQ}`;
+            const roleBadge = document.getElementById('duel-role-badge');
+            if (amIDuelist) {
+                roleBadge.textContent = '¡Tu Duelo!';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px] uppercase';
+            } else {
+                roleBadge.textContent = 'Espectador';
+                roleBadge.className = 'px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px] uppercase';
+            }
+
+            document.getElementById('duel-p1-name').textContent = t1Obj.name;
+            document.getElementById('duel-p1-score').textContent = duel.s1;
+            document.getElementById('duel-p2-name').textContent = t2Obj.name;
+            document.getElementById('duel-p2-score').textContent = duel.s2;
+
+            const p1Status = document.getElementById('duel-p1-status');
+            const p2Status = document.getElementById('duel-p2-status');
+            if (duel.phase === 'spin') {
+                p1Status.textContent = duel.spinnerTable === duel.t1 ? '🎯 Gira ruleta' : 'Esperando...';
+                p2Status.textContent = duel.spinnerTable === duel.t2 ? '🎯 Gira ruleta' : 'Esperando...';
+            } else if (duel.phase === 'question') {
+                p1Status.textContent = duel.ans1 ? '✅ Ya respondió' : '⏳ Pensando...';
+                p2Status.textContent = duel.ans2 ? '✅ Ya respondió' : '⏳ Pensando...';
+            } else {
+                p1Status.textContent = duel.ans1?.correct ? `+${duel.ans1.points} pts` : '0 pts';
+                p2Status.textContent = duel.ans2?.correct ? `+${duel.ans2.points} pts` : '0 pts';
+            }
+
+            document.getElementById('duel-phase-spin').classList.add('hidden');
+            document.getElementById('duel-phase-question').classList.add('hidden');
+            document.getElementById('duel-phase-summary').classList.add('hidden');
+
+            if (duel.phase === 'spin') {
+                clearInterval(questionTimerInterval);
+                document.getElementById('duel-phase-spin').classList.remove('hidden');
+
+                const spinnerName = roomData.tables[duel.spinnerTable]?.name || `Mesa ${duel.spinnerTable}`;
+                const canISpin = (myTableNum === duel.spinnerTable);
+                const spinBtn = document.getElementById('btn-duel-spin');
+
+                if (duel.spinId) {
+                    spinBtn.disabled = true;
+                    document.getElementById('duel-spin-instruction').textContent = `¡${spinnerName} giró la ruleta!`;
+                    if (lastAnimatedSpinId !== duel.spinId) {
+                        lastAnimatedSpinId = duel.spinId;
+                        animateSynchronizedWheel(duel);
+                    }
+                } else {
+                    spinBtn.disabled = !canISpin;
+                    document.getElementById('duel-spin-instruction').textContent = canISpin
+                        ? `¡Es tu turno, ${spinnerName}! Toca GIRAR`
+                        : `Esperando que ${spinnerName} gire la ruleta...`;
+                }
+            } else if (duel.phase === 'question' || duel.phase === 'round_end') {
+                document.getElementById('duel-phase-question').classList.remove('hidden');
+                renderSynchronizedQuestion(duel, amIP1, amIP2);
+            } else if (duel.phase === 'summary') {
+                clearInterval(questionTimerInterval);
+                document.getElementById('duel-phase-summary').classList.remove('hidden');
+                const headline = document.getElementById('duel-winner-headline');
+                if (duel.s1 > duel.s2) {
+                    headline.textContent = `🏆 ¡Ganó ${t1Obj.name}!`;
+                } else if (duel.s2 > duel.s1) {
+                    headline.textContent = `🏆 ¡Ganó ${t2Obj.name}!`;
+                } else {
+                    headline.textContent = `🤝 ¡Empate técnico!`;
+                }
+                document.getElementById('duel-final-scoreline').textContent = `${t1Obj.name}: ${duel.s1} pts  vs  ${t2Obj.name}: ${duel.s2} pts`;
+            }
+        }
+
+        /**
+         * GIRO DE RULETA SINCRONIZADO ENTRE MÓVILES
+         */
+        window.triggerOnlineSpin = async function() {
+            const duel = activeDuelId ? roomData?.duels?.[activeDuelId] : null;
+            if (!duel || duel.phase !== 'spin' || duel.spinId) return;
+            if (myTableNum !== duel.spinnerTable) return;
+
+            AudioFX.init();
+            const catIdx = Math.floor(Math.random() * 6);
+            const catObj = CATEGORIES[catIdx];
+
+            const used = roomData.usedQuestions || [];
+            let avail = QUESTIONS_DB.map((q, i) => ({ q, i })).filter(x => x.q.cat === catObj.id && !used.includes(x.i));
+            if (avail.length === 0) avail = QUESTIONS_DB.map((q, i) => ({ q, i })).filter(x => x.q.cat === catObj.id);
+            const picked = avail[Math.floor(Math.random() * avail.length)];
+
+            const targetMod = (360 - (catIdx * 60)) % 360;
+            const jitter = Math.floor(Math.random() * 30) - 15;
+            const currentMod = (((duel.spinAngle || 0) % 360) + 360) % 360;
+            let delta = (targetMod - currentMod + 360) % 360;
+            if (delta < 180) delta += 360;
+            const finalAngle = (duel.spinAngle || 0) + (5 * 360) + delta + jitter;
+
+            const spinId = 'spin_' + Date.now();
+            const dPrefix = `duels.${duel.id}`;
+
+            await updateDoc(getTournamentDocRef(), {
+                [`${dPrefix}.spinId`]: spinId,
+                [`${dPrefix}.spinTargetCatIndex`]: catIdx,
+                [`${dPrefix}.spinAngle`]: finalAngle,
+                [`${dPrefix}.currentCategory`]: catObj.id,
+                [`${dPrefix}.currentQuestionIndex`]: picked.i,
+                usedQuestions: [...used.slice(-65), picked.i]
+            });
+
+            setTimeout(async () => {
+                const freshSnap = await getDoc(getTournamentDocRef());
+                const freshDuel = freshSnap.data()?.duels?.[duel.id];
+                if (freshDuel && freshDuel.spinId === spinId && freshDuel.phase === 'spin') {
+                    await updateDoc(getTournamentDocRef(), {
+                        [`${dPrefix}.phase`]: 'question',
+                        [`${dPrefix}.questionStartTime`]: Date.now(),
+                        [`${dPrefix}.ans1`]: null,
+                        [`${dPrefix}.ans2`]: null
+                    });
+                }
+            }, 3950);
+        };
+
+        function animateSynchronizedWheel(duel) {
+            const spinner = document.getElementById('wheel-spinner');
+            localWheelAngle = duel.spinAngle;
+            spinner.style.transform = `rotate(${localWheelAngle}deg)`;
+
+            let ticks = 0;
+            const pointer = document.getElementById('wheel-pointer');
+            function doTick() {
+                if (ticks >= 24) return;
+                AudioFX.tick();
+                pointer.classList.add('tick');
+                setTimeout(() => pointer.classList.remove('tick'), 60);
+                ticks++;
+                setTimeout(doTick, 65 + Math.pow(ticks, 1.65) * 4);
+            }
+            doTick();
+        }
+
+        /**
+         * PREGUNTA SIMULTÁNEA 1 vs 1 Y CÁLCULO DE RESULTADOS
+         */
+        function renderSynchronizedQuestion(duel, amIP1, amIP2) {
+            const qObj = QUESTIONS_DB[duel.currentQuestionIndex];
+            const catObj = CATEGORIES.find(c => c.id === duel.currentCategory) || CATEGORIES[0];
+
+            document.getElementById('dq-header').style.backgroundColor = catObj.color;
+            document.getElementById('dq-cat-icon').className = `fa-solid ${catObj.icon}`;
+            document.getElementById('dq-cat-name').textContent = catObj.name;
+            document.getElementById('dq-text').textContent = qObj.q;
+
+            const myAns = amIP1 ? duel.ans1 : (amIP2 ? duel.ans2 : null);
+            const isRoundEnded = duel.phase === 'round_end' || (duel.ans1 !== null && duel.ans2 !== null);
+
+            const optsBox = document.getElementById('dq-options');
+            optsBox.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            qObj.opts.forEach((optText, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                const disabled = (!amIP1 && !amIP2) || myAns !== null || isRoundEnded;
+                btn.disabled = disabled;
+                btn.onclick = () => submitDuelAnswer(idx);
+
+                let styleCls = 'w-full text-left p-3 sm:p-3.5 rounded-2xl border-2 transition flex items-center justify-between gap-2 ';
+                if (isRoundEnded) {
+                    if (idx === qObj.ans) {
+                        styleCls += 'border-emerald-500 bg-emerald-50 text-emerald-950 font-bold';
+                    } else if ((duel.ans1?.choice === idx) || (duel.ans2?.choice === idx)) {
+                        styleCls += 'border-red-400 bg-red-50 text-red-900';
+                    } else {
+                        styleCls += 'border-gray-200 bg-gray-50 opacity-55';
+                    }
+                } else if (myAns && myAns.choice === idx) {
+                    styleCls += 'border-indigo-600 bg-indigo-50 text-indigo-950 font-bold';
+                } else {
+                    styleCls += 'border-gray-200 bg-gray-50 hover:border-indigo-400 active:scale-[0.99] text-gray-800';
+                }
+
+                let badgesHtml = '';
+                if (isRoundEnded) {
+                    if (duel.ans1?.choice === idx) {
+                        badgesHtml += `<span class="px-1.5 py-0.5 rounded bg-blue-600 text-white text-[10px] font-bold">M${duel.t1}</span>`;
+                    }
+                    if (duel.ans2?.choice === idx) {
+                        badgesHtml += `<span class="px-1.5 py-0.5 rounded bg-pink-600 text-white text-[10px] font-bold">M${duel.t2}</span>`;
+                    }
+                }
+
+                btn.className = styleCls;
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 h-7 rounded-lg bg-white border border-gray-200 font-display font-extrabold text-xs flex items-center justify-center shrink-0">
+                            ${letters[idx]}
+                        </span>
+                        <span class="text-xs sm:text-sm font-semibold leading-snug">${optText}</span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">${badgesHtml}</div>
+                `;
+                optsBox.appendChild(btn);
+            });
+
+            const QUESTION_SECONDS = 18;
+            clearInterval(questionTimerInterval);
+
+            if (!isRoundEnded) {
+                document.getElementById('dq-round-result').classList.add('hidden');
+                const updateClock = () => {
+                    const elapsed = (Date.now() - duel.questionStartTime) / 1000;
+                    const rem = Math.max(0, QUESTION_SECONDS - elapsed);
+                    document.getElementById('dq-timer-text').textContent = Math.ceil(rem);
+                    const pct = (rem / QUESTION_SECONDS) * 100;
+                    const bar = document.getElementById('dq-timer-bar');
+                    bar.style.width = `${pct}%`;
+                    bar.className = pct > 45 ? 'h-full bg-emerald-500' : (pct > 20 ? 'h-full bg-amber-400' : 'h-full bg-red-500');
+
+                    if (rem <= 0) {
+                        clearInterval(questionTimerInterval);
+                        handleDuelQuestionTimeout(duel, amIP1, amIP2);
+                    }
+                };
+                updateClock();
+                questionTimerInterval = setInterval(updateClock, 250);
+            } else {
+                document.getElementById('dq-timer-text').textContent = '0';
+                document.getElementById('dq-timer-bar').style.width = '0%';
+                const resBox = document.getElementById('dq-round-result');
+                resBox.classList.remove('hidden');
+
+                const t1Name = roomData.tables[duel.t1].name;
+                const t2Name = roomData.tables[duel.t2].name;
+                const p1Pts = duel.ans1?.points || 0;
+                const p2Pts = duel.ans2?.points || 0;
+
+                document.getElementById('dq-result-title').textContent = `Respuesta correcta: ${qObj.opts[qObj.ans]}`;
+                document.getElementById('dq-result-detail').textContent = `${t1Name}: +${p1Pts} pts  |  ${t2Name}: +${p2Pts} pts`;
+
+                const nextBtn = document.getElementById('btn-duel-next-q');
+                if (amIP1 || amIP2) {
+                    nextBtn.classList.remove('hidden');
+                    nextBtn.innerHTML = (duel.qIndex + 1 >= duel.totalQ)
+                        ? `Finalizar Duelo 1 vs 1 <i class="fa-solid fa-flag-checkered ml-1"></i>`
+                        : `Siguiente Turno <i class="fa-solid fa-arrow-right ml-1"></i>`;
+                } else {
+                    nextBtn.classList.add('hidden');
+                }
+            }
+        }
+
+        window.submitDuelAnswer = async function(choiceIdx) {
+            const duel = activeDuelId ? roomData?.duels?.[activeDuelId] : null;
+            if (!duel || duel.phase !== 'question') return;
+
+            const amIP1 = myTableNum === duel.t1;
+            const amIP2 = myTableNum === duel.t2;
+            if (!amIP1 && !amIP2) return;
+            if ((amIP1 && duel.ans1) || (amIP2 && duel.ans2)) return;
+
+            const qObj = QUESTIONS_DB[duel.currentQuestionIndex];
+            const isCorrect = choiceIdx === qObj.ans;
+            const elapsedSec = Math.min(18, Math.max(0, (Date.now() - duel.questionStartTime) / 1000));
+            const speedBonus = isCorrect ? Math.round(((18 - elapsedSec) / 18) * 50) : 0;
+            const points = isCorrect ? (100 + speedBonus) : 0;
+
+            if (isCorrect) AudioFX.correct(); else AudioFX.wrong();
+
+            const ansPayload = { choice: choiceIdx, correct: isCorrect, points: points };
+            const dPrefix = `duels.${duel.id}`;
+            const updates = {};
+
+            if (amIP1) {
+                updates[`${dPrefix}.ans1`] = ansPayload;
+                updates[`${dPrefix}.s1`] = (duel.s1 || 0) + points;
+                if (duel.ans2 !== null) updates[`${dPrefix}.phase`] = 'round_end';
+            } else {
+                updates[`${dPrefix}.ans2`] = ansPayload;
+                updates[`${dPrefix}.s2`] = (duel.s2 || 0) + points;
+                if (duel.ans1 !== null) updates[`${dPrefix}.phase`] = 'round_end';
+            }
+
+            await updateDoc(getTournamentDocRef(), updates);
+        };
+
+        async function handleDuelQuestionTimeout(duel, amIP1, amIP2) {
+            if (!amIP1 && !amIP2) return;
+            const dPrefix = `duels.${duel.id}`;
+            const updates = { [`${dPrefix}.phase`]: 'round_end' };
+            if (!duel.ans1) updates[`${dPrefix}.ans1`] = { choice: -1, correct: false, points: 0 };
+            if (!duel.ans2) updates[`${dPrefix}.ans2`] = { choice: -1, correct: false, points: 0 };
+            await updateDoc(getTournamentDocRef(), updates);
+        }
+
+        window.advanceDuelQuestion = async function() {
+            const duel = activeDuelId ? roomData?.duels?.[activeDuelId] : null;
+            if (!duel) return;
+
+            const dPrefix = `duels.${duel.id}`;
+            const nextIdx = duel.qIndex + 1;
+            if (nextIdx < duel.totalQ) {
+                const nextSpinner = duel.spinnerTable === duel.t1 ? duel.t2 : duel.t1;
+                await updateDoc(getTournamentDocRef(), {
+                    [`${dPrefix}.qIndex`]: nextIdx,
+                    [`${dPrefix}.phase`]: 'spin',
+                    [`${dPrefix}.spinnerTable`]: nextSpinner,
+                    [`${dPrefix}.spinId`]: null,
+                    [`${dPrefix}.ans1`]: null,
+                    [`${dPrefix}.ans2`]: null
+                });
+            } else {
+                await finalizeDuelAndAwardPoints(duel);
+            }
+        };
+
+        async function finalizeDuelAndAwardPoints(duel) {
+            if (duel.phase === 'summary') return;
+            const t1 = roomData.tables[duel.t1];
+            const t2 = roomData.tables[duel.t2];
+
+            let mp1 = 0, mp2 = 0, w1 = 0, w2 = 0, winner = 0;
+            if (duel.s1 > duel.s2) {
+                mp1 = 3; w1 = 1; winner = duel.t1;
+            } else if (duel.s2 > duel.s1) {
+                mp2 = 3; w2 = 1; winner = duel.t2;
+            } else {
+                mp1 = 1; mp2 = 1; winner = 0;
+            }
+
+            const newMatchRecord = {
+                id: duel.id,
+                t1: duel.t1,
+                t2: duel.t2,
+                s1: duel.s1,
+                s2: duel.s2,
+                winner: winner,
+                finishedAt: Date.now()
+            };
+            const updatedRecents = [newMatchRecord, ...(roomData.recentMatches || [])].slice(0, 20);
+
+            await updateDoc(getTournamentDocRef(), {
+                [`duels.${duel.id}.phase`]: 'summary',
+                [`tables.${duel.t1}.matchPoints`]: (t1.matchPoints || 0) + mp1,
+                [`tables.${duel.t1}.triviaPoints`]: (t1.triviaPoints || 0) + duel.s1,
+                [`tables.${duel.t1}.played`]: (t1.played || 0) + 1,
+                [`tables.${duel.t1}.won`]: (t1.won || 0) + w1,
+                [`tables.${duel.t2}.matchPoints`]: (t2.matchPoints || 0) + mp2,
+                [`tables.${duel.t2}.triviaPoints`]: (t2.triviaPoints || 0) + duel.s2,
+                [`tables.${duel.t2}.played`]: (t2.played || 0) + 1,
+                [`tables.${duel.t2}.won`]: (t2.won || 0) + w2,
+                recentMatches: updatedRecents
+            });
+            AudioFX.victory();
+        }
+
+        window.closeFinishedDuelToLobby = async function() {
+            const duel = activeDuelId ? roomData?.duels?.[activeDuelId] : null;
+            const updates = {};
+
+            if (myTableNum) {
+                updates[`tables.${myTableNum}.status`] = 'idle';
+                updates[`tables.${myTableNum}.currentDuelId`] = null;
+            }
+            if (duel) {
+                updates[`duels.${duel.id}.status`] = 'closed';
+                updates[`tables.${duel.t1}.status`] = 'idle';
+                updates[`tables.${duel.t1}.currentDuelId`] = null;
+                updates[`tables.${duel.t2}.status`] = 'idle';
+                updates[`tables.${duel.t2}.currentDuelId`] = null;
+            }
+
+            activeDuelId = null;
+            if (Object.keys(updates).length > 0) {
+                await updateDoc(getTournamentDocRef(), updates);
+            }
+            showScreen('lobby');
+            switchLobbyTab('ranking');
+        };
+
+        /**
+         * RANKING EN VIVO Y PODIO FINAL DE LAS 11 MESAS
+         */
+        function getSortedTablesArray() {
+            const arr = [];
+            for (let i = 1; i <= 11; i++) {
+                arr.push(roomData.tables[i]);
+            }
+            return arr.sort((a, b) => {
+                if ((b.matchPoints || 0) !== (a.matchPoints || 0)) return (b.matchPoints || 0) - (a.matchPoints || 0);
+                return (b.triviaPoints || 0) - (a.triviaPoints || 0);
+            });
+        }
+
+        function renderLiveStandings() {
+            const sorted = getSortedTablesArray();
+            const list = document.getElementById('live-standings-list');
+            list.innerHTML = '';
+
+            sorted.forEach((t, idx) => {
+                const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `${idx + 1}°`;
+                const isMine = t.num === myTableNum;
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-3 rounded-2xl border ${isMine ? 'bg-indigo-50 border-indigo-300' : 'bg-gray-50 border-gray-100'}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-7 text-center font-display font-extrabold text-sm">${medal}</span>
+                        <div class="truncate">
+                            <p class="font-bold text-sm text-gray-900 truncate">${t.name}</p>
+                            <p class="text-[11px] text-gray-500">Duelos: ${t.played || 0} • Ganados: ${t.won || 0} • Trivia: ${t.triviaPoints || 0} pts</p>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0 ml-2">
+                        <span class="font-display font-black text-base text-indigo-700">${t.matchPoints || 0}</span>
+                        <span class="text-[10px] font-bold text-gray-400 block leading-none">PTS</span>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        window.confirmFinishTournament = function() {
+            document.getElementById('confirm-title').textContent = '¿Cerrar Torneo y Ver Podio?';
+            document.getElementById('confirm-msg').textContent = 'Se proclamará al podio ganador con los puntos actuales.';
+            document.getElementById('confirm-yes-btn').onclick = async () => {
+                closeConfirm();
+                await updateDoc(getTournamentDocRef(), {
+                    status: 'finished'
+                });
+                AudioFX.victory();
+                launchConfetti();
+            };
+            document.getElementById('modal-confirm').classList.remove('hidden');
+        };
+
+        window.closeConfirm = function() {
+            document.getElementById('modal-confirm').classList.add('hidden');
+        };
+
+        function renderFinalPodium() {
+            const sorted = getSortedTablesArray();
+            const podiumBox = document.getElementById('final-podium-3');
+            const allList = document.getElementById('final-all-11-list');
+
+            const order = [
+                { data: sorted[1], place: 2, h: 'h-20', bg: 'from-slate-300 to-slate-400', badge: '🥈', crown: '' },
+                { data: sorted[0], place: 1, h: 'h-28', bg: 'from-amber-300 via-yellow-400 to-amber-500', badge: '🥇', crown: '<i class="fa-solid fa-crown text-amber-500 text-xl mb-1 animate-bounce"></i>' },
+                { data: sorted[2], place: 3, h: 'h-16', bg: 'from-orange-300 to-amber-600', badge: '🥉', crown: '' }
+            ];
+
+            podiumBox.innerHTML = '';
+            order.forEach(item => {
+                if (!item.data) return;
+                const col = document.createElement('div');
+                col.className = 'flex flex-col items-center text-center';
+                col.innerHTML = `
+                    ${item.crown}
+                    <div class="w-10 h-10 rounded-2xl bg-white shadow border border-gray-100 flex items-center justify-center text-xl mb-1">${item.badge}</div>
+                    <p class="font-display font-extrabold text-xs text-gray-900 line-clamp-1 w-full px-1">${item.data.name}</p>
+                    <p class="font-display font-bold text-[11px] text-indigo-600 mb-1.5">${item.data.matchPoints || 0} pts</p>
+                    <div class="w-full ${item.h} rounded-t-2xl bg-gradient-to-b ${item.bg} flex items-start justify-center pt-1.5 text-white font-display font-black text-lg">
+                        ${item.place}°
+                    </div>
+                `;
+                podiumBox.appendChild(col);
+            });
+
+            allList.innerHTML = '';
+            sorted.forEach((t, idx) => {
+                const row = document.createElement('div');
+                row.className = `flex items-center justify-between p-2.5 rounded-xl border ${idx < 3 ? 'bg-amber-50/70 border-amber-200' : 'bg-gray-50 border-gray-100'}`;
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 font-display font-extrabold text-xs flex items-center justify-center shrink-0">${idx + 1}°</span>
+                        <span class="font-bold text-xs sm:text-sm text-gray-900 truncate">${t.name}</span>
+                    </div>
+                    <span class="font-display font-extrabold text-xs text-indigo-800 shrink-0">
+                        ${t.matchPoints || 0} pts <span class="text-gray-400 font-normal">(${t.triviaPoints || 0})</span>
+                    </span>
+                `;
+                allList.appendChild(row);
+            });
+        }
+
+        window.backToLobbyFromPodium = async function() {
+            await updateDoc(getTournamentDocRef(), { status: 'lobby' });
+            showScreen('lobby');
+        };
+
+        /**
+         * UTILIDADES UI, RULETA SVG Y CONFETI
+         */
+        function buildWheelSVG() {
+            const group = document.getElementById('wheel-segments');
+            group.innerHTML = '';
+            const cx = 200, cy = 200, r = 196;
+            const slice = 360 / CATEGORIES.length;
+
+            CATEGORIES.forEach((cat, i) => {
+                const startA = (i * slice) - 120;
+                const endA = startA + slice;
+                const sRad = (Math.PI / 180) * startA;
+                const eRad = (Math.PI / 180) * endA;
+
+                const x1 = cx + r * Math.cos(sRad), y1 = cy + r * Math.sin(sRad);
+                const x2 = cx + r * Math.cos(eRad), y2 = cy + r * Math.sin(eRad);
+
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', `M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z`);
+                path.setAttribute('fill', cat.color);
+                path.setAttribute('stroke', '#ffffff');
+                path.setAttribute('stroke-width', '3');
+                group.appendChild(path);
+
+                const midA = startA + slice / 2;
+                const midRad = (Math.PI / 180) * midA;
+                const ix = cx + 128 * Math.cos(midRad), iy = cy + 128 * Math.sin(midRad);
+
+                const emojiEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                emojiEl.setAttribute('x', ix);
+                emojiEl.setAttribute('y', iy);
+                emojiEl.setAttribute('text-anchor', 'middle');
+                emojiEl.setAttribute('dominant-baseline', 'central');
+                emojiEl.setAttribute('font-size', '36');
+                emojiEl.setAttribute('transform', `rotate(${midA + 90}, ${ix}, ${iy})`);
+                emojiEl.textContent = cat.emoji;
+                group.appendChild(emojiEl);
+
+                const lx = cx + 82 * Math.cos(midRad), ly = cy + 82 * Math.sin(midRad);
+                const labelEl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+                labelEl.setAttribute('x', lx);
+                labelEl.setAttribute('y', ly);
+                labelEl.setAttribute('text-anchor', 'middle');
+                labelEl.setAttribute('dominant-baseline', 'central');
+                labelEl.setAttribute('fill', '#ffffff');
+                labelEl.setAttribute('font-family', 'Poppins, sans-serif');
+                labelEl.setAttribute('font-weight', '800');
+                labelEl.setAttribute('font-size', '11');
+                labelEl.setAttribute('transform', `rotate(${midA + 90}, ${lx}, ${ly})`);
+                labelEl.textContent = cat.name.split(' ')[0].toUpperCase();
+                group.appendChild(labelEl);
+            });
+        }
+
+        function showScreen(name) {
+            ['join-table', 'lobby', 'duel', 'final-podium'].forEach(s => {
+                const el = document.getElementById(`view-${s}`);
+                if (el) el.classList.add('hidden');
+            });
+            const target = document.getElementById(`view-${name}`);
+            if (target) target.classList.remove('hidden');
+            window._currentScreenName = name;
+        }
+
+        function getActiveScreen() {
+            return window._currentScreenName || 'join-table';
+        }
+
+        window.switchLobbyTab = function(tab) {
+            ['duels', 'tables', 'ranking'].forEach(t => {
+                document.getElementById(`lobby-tab-${t}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-btn-${t}`);
+                btn.className = 'py-2.5 rounded-xl font-display font-bold text-xs text-white hover:bg-white/10 transition flex items-center justify-center gap-1.5';
+            });
+            document.getElementById(`lobby-tab-${tab}`).classList.remove('hidden');
+            document.getElementById(`tab-btn-${tab}`).className = 'py-2.5 rounded-xl font-display font-bold text-xs text-indigo-950 bg-white shadow-sm transition flex items-center justify-center gap-1.5';
+        };
+
+        window.toggleSound = function() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-icon').className = soundEnabled
+                ? 'fa-solid fa-volume-high text-sm'
+                : 'fa-solid fa-volume-xmark text-sm text-red-300';
+            if (soundEnabled) AudioFX.tick();
+        };
+
+        function showToast(msg, icon = 'fa-circle-info') {
+            const box = document.getElementById('toast-box');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').className = `fa-solid ${icon} text-amber-400`;
+            box.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+        }
+
+        function launchConfetti() {
+            if (typeof confetti !== 'function') return;
+            const end = Date.now() + 3000;
+            (function frame() {
+                confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 } });
+                confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 } });
+                if (Date.now() < end) requestAnimationFrame(frame);
+            }());
+        }
+
+        // Arrancar
+        buildWheelSVG();
+        initFirebase();
+    </script>
+</body>
+</html>
